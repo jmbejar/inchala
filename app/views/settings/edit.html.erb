@@ -1,0 +1,52 @@
+<% content_for :title, "Ajustes · Gallinero" %>
+<header class="pagehead"><h1>Ajustes</h1></header>
+
+<section class="card">
+  <h2>Parámetros</h2>
+  <%= form_with model: @setting, url: settings_path, method: :patch, class: "grid2" do |f| %>
+    <label class="field field--big"><span>Gallinas</span><%= f.number_field :hens_count, min: 0, inputmode: "numeric" %></label>
+    <label class="field field--big"><span>Gramos por gallina/día</span><%= f.number_field :grams_per_hen, min: 1, inputmode: "numeric" %></label>
+    <label class="field field--big"><span>Precio ración por kg</span><%= f.number_field :price_per_kg, min: 0, step: 0.01, inputmode: "decimal" %></label>
+    <label class="field field--big"><span>Huevos por maple</span><%= f.number_field :eggs_per_tray, min: 1, inputmode: "numeric" %></label>
+    <p class="muted span2">Ración diaria: <strong><%= kg(@setting.daily_feed_kg, precision: 2) %></strong> · <%= money(@setting.daily_feed_kg * @setting.price_per_kg) %>/día.
+      Los cambios aplican desde hoy; los días anteriores conservan sus valores.</p>
+    <%= f.submit "Guardar parámetros", class: "btn btn--primary span2" %>
+  <% end %>
+</section>
+
+<% Item::KINDS.each do |kind, label| %>
+  <section class="card" id="<%= kind %>">
+    <h2><%= label %></h2>
+    <ul class="itemlist">
+      <% @items.fetch(kind, []).each do |item| %>
+        <li class="<%= "is-archived" unless item.active %>">
+          <%= form_with model: item, class: "itemform" do |f| %>
+            <%= f.text_field :name, class: "itemform__name", aria: { label: "Nombre" } %>
+            <% if kind == "chore" %>
+              <label class="itemform__freq">cada <%= f.number_field :frequency_days, min: 1, inputmode: "numeric", aria: { label: "Frecuencia en días" } %> d</label>
+            <% end %>
+            <%= f.submit "✓", class: "btn btn--small", title: "Guardar" %>
+          <% end %>
+          <% if item.active %>
+            <%= button_to "✕", item, method: :delete, class: "btn btn--small btn--danger", title: "Quitar",
+                          form: { data: { turbo_confirm: "¿Quitar “#{item.name}”? Si tiene historial queda archivado." } } %>
+          <% else %>
+            <%= button_to "↺", item, method: :patch, params: { item: { active: true } }, class: "btn btn--small", title: "Reactivar" %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <%= form_with model: Item.new(kind:), class: "itemform itemform--new" do |f| %>
+      <%= f.hidden_field :kind %>
+      <%= f.text_field :name, placeholder: "Agregar…", class: "itemform__name", required: true, aria: { label: "Nuevo" } %>
+      <% if kind == "chore" %>
+        <label class="itemform__freq">cada <%= f.number_field :frequency_days, min: 1, value: 7, inputmode: "numeric" %> d</label>
+      <% end %>
+      <%= f.submit "+", class: "btn btn--small btn--primary" %>
+    <% end %>
+  </section>
+<% end %>
+
+<section class="card">
+  <%= button_to "Cerrar sesión", session_path, method: :delete, class: "btn btn--ghost" %>
+</section>

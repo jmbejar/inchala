@@ -1,0 +1,33 @@
+# Cambiá "app" por un nombre único antes de `fly launch --copy-config` / `fly deploy`.
+app = "gallinero"
+primary_region = "gru"
+
+[build]
+
+[env]
+  RAILS_ENV = "production"
+  APP_TIME_ZONE = "America/Montevideo"
+  RAILS_LOG_TO_STDOUT = "1"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "20s"
+    method = "GET"
+    path = "/up"
+
+# SQLite vive en el volumen: una sola máquina.
+[mounts]
+  source = "gallinero_data"
+  destination = "/rails/storage"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

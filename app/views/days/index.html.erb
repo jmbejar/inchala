@@ -1,0 +1,52 @@
+<% content_for :title, "Historial · Gallinero" %>
+<header class="pagehead"><h1>Historial</h1></header>
+
+<section class="card">
+  <h2>Rotación de suplementos · 14 días</h2>
+  <% if @supplements.any? %>
+    <div class="scrollx">
+      <table class="rotation rotation--wide">
+        <thead>
+          <tr><th></th><% @rotation_dates.each do |d| %><th><%= l(d, format: "%a")[0, 2] %><br><%= d.day %></th><% end %></tr>
+        </thead>
+        <tbody>
+          <% @supplements.each do |item| %>
+            <tr>
+              <td><%= item.name %></td>
+              <% @rotation_dates.each do |d| %>
+                <td><%= tag.span(class: "dot") if @ticks_by_date.fetch(d, []).include?(item.id) %></td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="muted">No hay suplementos cargados.</p>
+  <% end %>
+</section>
+
+<section class="daylist">
+  <% if @days.empty? %>
+    <p class="muted center">Todavía no hay días registrados.</p>
+  <% end %>
+  <% items = Item.all.index_by(&:id) %>
+  <% @days.each do |log| %>
+    <%= link_to (log.date == Date.current ? root_path : day_path(log.date)), class: "dayrow" do %>
+      <div class="dayrow__date">
+        <strong><%= l(log.date, format: :tiny).capitalize %></strong>
+        <span class="<%= log.closed? ? "pill pill--ok" : "pill" %>"><%= log.closed? ? "Cerrado" : "Abierto" %></span>
+      </div>
+      <div class="dayrow__stats">
+        <span>🥚 <%= log.eggs_total || "—" %></span>
+        <span><%= percent(log.laying_rate) %></span>
+        <span><%= kg(log.feed_kg) %></span>
+        <span><%= log.water_ok ? "💧" : "⚠️💧" %></span>
+      </div>
+      <% names = log.ticks.map { items[_1.item_id]&.name }.compact %>
+      <% if names.any? || log.notes.present? %>
+        <p class="dayrow__more"><%= names.join(" · ") %><%= " — " if names.any? && log.notes.present? %><em><%= log.notes&.truncate(80) %></em></p>
+      <% end %>
+    <% end %>
+  <% end %>
+</section>

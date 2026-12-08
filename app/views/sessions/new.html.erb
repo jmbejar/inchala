@@ -1,0 +1,12 @@
+<% content_for :title, "Entrar · Gallinero" %>
+<div class="login">
+  <img src="/icon.svg" alt="" class="login__logo">
+  <h1>Gallinero</h1>
+  <%= form_with url: session_path, class: "card" do |form| %>
+    <label class="field field--big"><span>Email</span>
+      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address] %></label>
+    <label class="field field--big"><span>Contraseña</span>
+      <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72 %></label>
+    <%= form.submit "Entrar", class: "btn btn--primary" %>
+  <% end %>
+</div>

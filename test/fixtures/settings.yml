@@ -1,0 +1,5 @@
+main:
+  hens_count: 100
+  grams_per_hen: 110
+  price_per_kg: 20
+  eggs_per_tray: 30

@@ -1,0 +1,13 @@
+<%# locals: (date:, item:, checked:, css: "chip", hint: nil) %>
+<%= form_with url: day_ticks_path(date), class: "tickform", data: { controller: "autosubmit" } do |f| %>
+  <%= hidden_field_tag :item_id, item.id, id: nil %>
+  <%= hidden_field_tag :on, "0", id: nil %>
+  <label class="<%= css %> <%= "#{css}--on" if checked %>">
+    <%= check_box_tag :on, "1", checked, id: "tick_#{item.id}", data: { action: "change->autosubmit#submit" } %>
+    <span class="<%= css %>__mark" aria-hidden="true"></span>
+    <span class="<%= css %>__text">
+      <span class="<%= css %>__name"><%= item.name %></span>
+      <% if hint %><span class="<%= css %>__hint"><%= hint %></span><% end %>
+    </span>
+  </label>
+<% end %>

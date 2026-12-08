@@ -1,0 +1,21 @@
+<% content_for :title, "Resumen · Gallinero" %>
+<header class="dayhead">
+  <%= link_to "‹", summary_path(fecha: (@date.beginning_of_week - 1).iso8601), class: "dayhead__arrow", aria: { label: "Semana anterior" } %>
+  <div class="dayhead__title">
+    <h1>Resumen</h1>
+    <p>al <%= l(@date, format: :long) %></p>
+  </div>
+  <% if @date.end_of_week < Date.current %>
+    <%= link_to "›", summary_path(fecha: [ @date.end_of_week + 1, Date.current ].min.iso8601), class: "dayhead__arrow", aria: { label: "Semana siguiente" } %>
+  <% else %>
+    <span class="dayhead__arrow dayhead__arrow--off">›</span>
+  <% end %>
+</header>
+
+<%= render "period", summary: @week %>
+<%= render "period", summary: @month %>
+
+<p class="footnote">
+  Ración y gasto suman todos los días registrados. Postura (huevos ÷ gallinas) y costo por huevo
+  usan solo los días cerrados. Costo de ración únicamente; maple = <%= @setting.eggs_per_tray %> huevos.
+</p>

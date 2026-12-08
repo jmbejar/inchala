@@ -1,0 +1,13 @@
+<%# locals: (summary:) %>
+<section class="card period">
+  <h2><%= summary.label %></h2>
+  <p class="muted"><%= summary.days_logged %> días registrados · <%= summary.days_closed %> cerrados</p>
+  <div class="stats">
+    <div class="stat"><span class="stat__v"><%= kg(summary.feed_kg) %></span><span class="stat__l">ración consumida</span></div>
+    <div class="stat"><span class="stat__v"><%= money(summary.feed_cost) %></span><span class="stat__l">gasto en ración</span></div>
+    <div class="stat"><span class="stat__v"><%= summary.eggs %></span><span class="stat__l">huevos (<%= number_with_precision(summary.trays, precision: 1, strip_insignificant_zeros: true) %> maples)</span></div>
+    <div class="stat stat--hl"><span class="stat__v"><%= percent(summary.laying_rate) %></span><span class="stat__l">postura</span></div>
+    <div class="stat"><span class="stat__v"><%= money(summary.cost_per_egg, precision: 2) %></span><span class="stat__l">costo por huevo</span></div>
+    <div class="stat stat--hl"><span class="stat__v"><%= money(summary.cost_per_tray) %></span><span class="stat__l">costo por maple</span></div>
+  </div>
+</section>

@@ -1,0 +1,153 @@
+<% content_for :title, "#{day_title(@date)} · Gallinero" %>
+<% today = @date == Date.current %>
+
+<header class="dayhead">
+  <%= link_to "‹", day_path(@date - 1), class: "dayhead__arrow", aria: { label: "Día anterior" } %>
+  <div class="dayhead__title">
+    <h1><%= day_title(@date) %></h1>
+    <p><%= l(@date, format: :long) %> · <%= @log.closed? ? "Cerrado" : "Abierto" %></p>
+  </div>
+  <% if today %>
+    <span class="dayhead__arrow dayhead__arrow--off">›</span>
+  <% else %>
+    <%= link_to "›", (@date + 1 == Date.current ? root_path : day_path(@date + 1)), class: "dayhead__arrow", aria: { label: "Día siguiente" } %>
+  <% end %>
+</header>
+
+<% alerts = @chores.select { |c| %i[due never soon].include?(c.status(@date)) } %>
+<% if alerts.any? %>
+  <section class="alerts">
+    <% alerts.each do |c| %>
+      <% st = c.status(@date) %>
+      <a href="#limpieza" class="alert alert--<%= st %>">
+        <strong><%= c.name %></strong>
+        <span><%= chore_status_text(c, @date) %><%= " · última #{days_ago_text(c.days_since(@date))}" if c.days_since(@date) %></span>
+      </a>
+    <% end %>
+  </section>
+<% end %>
+
+<section class="card feed">
+  <div class="feed__main">
+    <div>
+      <p class="label">Ración del día</p>
+      <p class="feed__kg"><%= kg(@log.feed_kg, precision: 2) %></p>
+      <p class="muted">
+        <% if @log.feed_overridden? %>
+          Ajustado a mano · calculado <%= kg(@log.calculated_feed_kg, precision: 2) %>
+        <% else %>
+          <%= @log.hens_count %> gallinas × <%= @log.grams_per_hen %> g
+        <% end %>
+      </p>
+    </div>
+    <div class="feed__cost">
+      <p class="label">Costo</p>
+      <p class="feed__money"><%= money(@log.feed_cost) %></p>
+      <p class="muted"><%= money(@log.price_per_kg, precision: 2) %>/kg</p>
+    </div>
+  </div>
+  <details class="adjust">
+    <summary>Ajustar este día</summary>
+    <%= form_with model: @log, url: day_path(@date), method: :patch, class: "grid2" do |f| %>
+      <label class="field"><span>Gallinas</span><%= f.number_field :hens_count, min: 0, inputmode: "numeric" %></label>
+      <label class="field"><span>Gramos/gallina</span><%= f.number_field :grams_per_hen, min: 1, inputmode: "numeric" %></label>
+      <label class="field"><span>Kilos dados <small>(vacío = calculado)</small></span><%= f.number_field :feed_kg_override, step: 0.01, min: 0, inputmode: "decimal", placeholder: number_with_precision(@log.calculated_feed_kg, precision: 2) %></label>
+      <label class="field"><span>Precio/kg</span><%= f.number_field :price_per_kg, step: 0.01, min: 0, inputmode: "decimal" %></label>
+      <%= f.submit "Guardar ajuste", class: "btn btn--ghost span2" %>
+    <% end %>
+  </details>
+</section>
+
+<section class="card">
+  <%= form_with model: @log, url: day_path(@date), method: :patch, data: { controller: "autosubmit" } do |f| %>
+    <label class="bigtoggle <%= "bigtoggle--on" if @log.water_ok %>">
+      <%= f.check_box :water_ok, data: { action: "change->autosubmit#submit" } %>
+      <span class="bigtoggle__icon">💧</span>
+      <span class="bigtoggle__text"><strong>Agua</strong><span><%= @log.water_ok ? "Dada / revisada" : "Pendiente" %></span></span>
+      <span class="bigtoggle__mark" aria-hidden="true"></span>
+    </label>
+  <% end %>
+</section>
+
+<section class="card">
+  <h2>Suplementos y prevención</h2>
+  <div class="chips">
+    <% @supplements.each do |item| %>
+      <% last = item.days_since(@date - 1) %>
+      <%= render "tick", date: @date, item:, checked: @log.ticked?(item), hint: (last ? "últ. #{days_ago_text(last + 1)}" : "nunca") %>
+    <% end %>
+  </div>
+  <% if @supplements.any? %>
+    <table class="rotation" aria-label="Rotación últimos 7 días">
+      <thead>
+        <tr><th></th><% @rotation_dates.each do |d| %><th class="<%= "is-today" if d == @date %>"><%= l(d, format: "%a")[0, 2] %><br><%= d.day %></th><% end %></tr>
+      </thead>
+      <tbody>
+        <% @supplements.each do |item| %>
+          <tr>
+            <td><%= item.name %></td>
+            <% @rotation_dates.each do |d| %>
+              <td class="<%= "is-today" if d == @date %>"><%= tag.span(class: "dot") if @recent_ticks.include?([ d, item.id ]) %></td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
+
+<section class="card" id="limpieza">
+  <h2>Limpieza y parcela</h2>
+  <div class="rows">
+    <% @chores.each do |item| %>
+      <% st = item.status(@date) %>
+      <% since = item.days_since(@date) %>
+      <div class="chore chore--<%= @log.ticked?(item) ? "done" : st %>">
+        <%= render "tick", date: @date, item:, checked: @log.ticked?(item), css: "row",
+                   hint: "#{days_ago_text(since).capitalize} · cada #{item.frequency_days || "—"} días" %>
+        <span class="chore__badge">
+          <% if @log.ticked?(item) %>✓ Hecho<% elsif item.frequency_days %><%= chore_status_text(item, @date) %><% end %>
+        </span>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Controles</h2>
+  <div class="chips">
+    <% @controls.each do |item| %>
+      <%= render "tick", date: @date, item:, checked: @log.ticked?(item) %>
+    <% end %>
+  </div>
+  <%= form_with model: @log, url: day_path(@date), method: :patch, data: { controller: "autosubmit" }, class: "notes" do |f| %>
+    <label class="field">
+      <span>Observaciones</span>
+      <%= f.text_area :notes, rows: 3, placeholder: "Algo para recordar de hoy…", data: { action: "change->autosubmit#submit" } %>
+    </label>
+  <% end %>
+</section>
+
+<section class="card closing <%= "closing--done" if @log.closed? %>" id="cierre">
+  <h2>Cierre del día</h2>
+  <% if @log.closed? %>
+    <div class="closing__summary">
+      <div><p class="big"><%= @log.eggs_total %></p><p class="muted">huevos</p></div>
+      <div><p class="big"><%= percent(@log.laying_rate) %></p><p class="muted">postura</p></div>
+      <div><p class="big"><%= money(@log.eggs_total.to_i.positive? ? @log.feed_cost / @log.eggs_total : nil, precision: 1) %></p><p class="muted">ración/huevo</p></div>
+    </div>
+    <p class="muted center">Mañana <%= @log.eggs_morning.to_i %> · Tarde <%= @log.eggs_afternoon.to_i %> · cerrado <%= l(@log.closed_at, format: :short) %></p>
+    <%= button_to "Reabrir para corregir", reopen_day_path(@date), class: "btn btn--ghost" %>
+  <% else %>
+    <%= form_with model: @log, url: close_day_path(@date), method: :post do |f| %>
+      <div class="grid2">
+        <label class="field field--big"><span>Huevos mañana</span><%= f.number_field :eggs_morning, min: 0, inputmode: "numeric", placeholder: "0" %></label>
+        <label class="field field--big"><span>Huevos tarde</span><%= f.number_field :eggs_afternoon, min: 0, inputmode: "numeric", placeholder: "0" %></label>
+      </div>
+      <div class="actions">
+        <%= f.button "Guardar parcial", type: "submit", formaction: day_path(@date), name: "_method", value: "patch", class: "btn btn--ghost" %>
+        <%= f.button "Cerrar el día", class: "btn btn--primary" %>
+      </div>
+    <% end %>
+  <% end %>
+</section>

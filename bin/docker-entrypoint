@@ -1,0 +1,16 @@
+#!/bin/bash -e
+
+# Volumen de Fly montado como root: lo cedemos al usuario rails y bajamos privilegios.
+if [ "$(id -u)" = "0" ]; then
+  mkdir -p /rails/storage
+  chown -R rails:rails /rails/storage
+  export HOME=/home/rails
+  exec setpriv --reuid=1000 --regid=1000 --clear-groups "$0" "$@"
+fi
+
+# If running the rails server then create or migrate existing database
+if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
+  ./bin/rails db:prepare owner
+fi
+
+exec "${@}"

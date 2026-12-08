@@ -1,0 +1,13 @@
+oregano:
+  name: Orégano
+  kind: supplement
+  position: 1
+parcela:
+  name: Cambio de parcela
+  kind: chore
+  frequency_days: 7
+  position: 1
+cerco:
+  name: Cerco eléctrico
+  kind: control
+  position: 1

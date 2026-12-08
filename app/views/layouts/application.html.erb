@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <title><%= content_for(:title) || "Gallinero" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#2f4a2b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="application-name" content="Gallinero">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="turbo-refresh-method" content="morph">
+    <meta name="turbo-refresh-scroll" content="preserve">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="apple-touch-icon" href="/icon.png">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <main class="app">
+      <% if notice.present? || alert.present? %>
+        <div class="flash <%= alert.present? ? "flash--alert" : "flash--notice" %>" data-controller="flash">
+          <%= alert.presence || notice %>
+        </div>
+      <% end %>
+      <%= yield %>
+    </main>
+
+    <% if authenticated? %>
+      <nav class="tabbar">
+        <%= link_to root_path, class: ["tab", ("tab--on" if controller_name == "days" && action_name == "show")] do %>
+          <span class="tab__icon">☀️</span><span>Hoy</span>
+        <% end %>
+        <%= link_to days_path, class: ["tab", ("tab--on" if controller_name == "days" && action_name == "index")] do %>
+          <span class="tab__icon">📅</span><span>Historial</span>
+        <% end %>
+        <%= link_to summary_path, class: ["tab", ("tab--on" if controller_name == "summaries")] do %>
+          <span class="tab__icon">📊</span><span>Resumen</span>
+        <% end %>
+        <%= link_to edit_settings_path, class: ["tab", ("tab--on" if controller_name == "settings")] do %>
+          <span class="tab__icon">⚙️</span><span>Ajustes</span>
+        <% end %>
+      </nav>
+    <% end %>
+  </body>
+</html>
