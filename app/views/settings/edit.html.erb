@@ -19,7 +19,7 @@
     <h2><%= label %></h2>
     <ul class="itemlist">
       <% @items.fetch(kind, []).each do |item| %>
-        <li class="<%= "is-archived" unless item.active %>">
+        <li class="<%= "is-archived" unless item.active %> <%= "itemlist__chore" if kind == "chore" %>">
           <%= form_with model: item, class: "itemform" do |f| %>
             <%= f.text_field :name, class: "itemform__name", aria: { label: "Nombre" } %>
             <% if kind == "chore" %>

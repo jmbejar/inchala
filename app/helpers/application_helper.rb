@@ -16,7 +16,7 @@ module ApplicationHelper
   def day_title(date)
     return "Hoy" if date == Date.current
     return "Ayer" if date == Date.yesterday
-    l(date, format: :long).capitalize
+    l(date, format: "%A %-d").capitalize
   end
 
   def days_ago_text(days)

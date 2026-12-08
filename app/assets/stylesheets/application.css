@@ -259,3 +259,13 @@ form.button_to { margin: 0; }
 .fold[open] .fold__chevron { transform: rotate(-135deg); margin-top: 4px; }
 .fold[open] .fold__head { margin-bottom: 12px; }
 .fold--done:not([open]) { background: var(--green-soft); border-color: #c9d8bb; padding-top: 14px; padding-bottom: 14px; }
+
+/* Tareas con frecuencia: nombre arriba, frecuencia y botones abajo */
+.itemlist__chore { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.itemlist__chore .itemform { flex-wrap: wrap; }
+.itemlist__chore .itemform__name { flex-basis: 100%; width: 100%; }
+.itemlist__chore .itemform__freq { margin-right: auto; }
+.itemlist__chore form.button_to { align-self: flex-end; }
+.itemform--new:has(.itemform__freq) { flex-wrap: wrap; }
+.itemform--new:has(.itemform__freq) .itemform__name { flex-basis: 100%; width: 100%; }
+.itemform--new .itemform__freq { margin-right: auto; }
