@@ -69,8 +69,11 @@
   <% end %>
 </section>
 
-<section class="card">
-  <h2>Suplementos y prevención</h2>
+<% given = @supplements.select { @log.ticked?(_1) } %>
+<details class="card fold <%= "fold--done" if given.any? %>" <%= "open" if given.none? %> data-controller="fold">
+  <%= render "fold_head", title: "Suplementos y prevención", done: given.any?,
+             status: given.any? ? "✓ #{given.map(&:name).to_sentence}" : "Nada dado hoy" %>
+  <div class="fold__body">
   <div class="chips">
     <% @supplements.each do |item| %>
       <% last = item.days_since(@date - 1) %>
@@ -94,10 +97,15 @@
       </tbody>
     </table>
   <% end %>
-</section>
+</div>
+</details>
 
-<section class="card" id="limpieza">
-  <h2>Limpieza y parcela</h2>
+<% pending_chores = @chores.select { %i[due never].include?(_1.status(@date)) } %>
+<% chores_done = pending_chores.empty? %>
+<details class="card fold <%= "fold--done" if chores_done %>" id="limpieza" <%= "open" unless chores_done %> data-controller="fold">
+  <%= render "fold_head", title: "Limpieza y parcela", done: chores_done,
+             status: chores_done ? "✓ Al día" : "#{pending_chores.size} #{"pendiente".pluralize(pending_chores.size)}" %>
+  <div class="fold__body">
   <div class="rows">
     <% @chores.each do |item| %>
       <% st = item.status(@date) %>
@@ -111,19 +119,27 @@
       </div>
     <% end %>
   </div>
-</section>
+</div>
+</details>
 
-<section class="card">
-  <h2>Controles</h2>
+<% controls_done = @controls.any? && @controls.all? { @log.ticked?(_1) } %>
+<details class="card fold <%= "fold--done" if controls_done %>" <%= "open" unless controls_done %> data-controller="fold">
+  <%= render "fold_head", title: "Controles", done: controls_done,
+             status: controls_done ? "✓ Todo revisado" : "#{@controls.count { @log.ticked?(_1) }}/#{@controls.size}" %>
+  <div class="fold__body">
   <div class="chips">
     <% @controls.each do |item| %>
       <%= render "tick", date: @date, item:, checked: @log.ticked?(item) %>
     <% end %>
   </div>
-  <%= form_with model: @log, url: day_path(@date), method: :patch, data: { controller: "autosubmit" }, class: "notes" do |f| %>
+</div>
+</details>
+
+<section class="card">
+  <%= form_with model: @log, url: day_path(@date), method: :patch, data: { controller: "autosubmit" } do |f| %>
     <label class="field">
       <span>Observaciones</span>
-      <%= f.text_area :notes, rows: 3, placeholder: "Algo para recordar de hoy…", data: { action: "change->autosubmit#submit" } %>
+      <%= f.text_area :notes, rows: 2, placeholder: "Algo para recordar de hoy…", data: { action: "change->autosubmit#submit" } %>
     </label>
   <% end %>
 </section>

@@ -1,4 +1,9 @@
 es:
+  support:
+    array:
+      words_connector: ", "
+      two_words_connector: " y "
+      last_word_connector: " y "
   date:
     abbr_day_names: [dom, lun, mar, mié, jue, vie, sáb]
     day_names: [domingo, lunes, martes, miércoles, jueves, viernes, sábado]

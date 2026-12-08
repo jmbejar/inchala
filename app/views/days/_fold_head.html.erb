@@ -1,0 +1,8 @@
+<%# locals: (title:, done:, status:) %>
+<summary class="fold__head" data-action="click->fold#userToggled">
+  <span class="fold__titles">
+    <h2><%= title %></h2>
+    <span class="fold__status <%= "fold__status--done" if done %>"><%= status %></span>
+  </span>
+  <span class="fold__chevron" aria-hidden="true"></span>
+</summary>
