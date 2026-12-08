@@ -1,7 +1,6 @@
-<% content_for :title, "Entrar · Gallinero" %>
+<% content_for :title, "Entrar · Inchalá" %>
 <div class="login">
-  <img src="/icon.svg" alt="" class="login__logo">
-  <h1>Gallinero</h1>
+  <%= image_tag "logo.png", alt: "Inchalá", class: "login__logo" %>
   <%= form_with url: session_path, class: "card" do |form| %>
     <label class="field field--big"><span>Email</span>
       <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address] %></label>

@@ -1,5 +1,5 @@
 # Cambiá "app" por un nombre único antes de `fly launch --copy-config` / `fly deploy`.
-app = "gallinero"
+app = "inchala"
 primary_region = "gru"
 
 [build]
@@ -25,7 +25,7 @@ primary_region = "gru"
 
 # SQLite vive en el volumen: una sola máquina.
 [mounts]
-  source = "gallinero_data"
+  source = "inchala_data"
   destination = "/rails/storage"
 
 [[vm]]

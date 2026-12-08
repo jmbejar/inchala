@@ -1,11 +1,11 @@
-/* Gallinero — diseño solo móvil */
+/* Inchalá — diseño solo móvil */
 :root {
   --bg: #f7f1e3;
   --card: #fffdf7;
   --ink: #23301f;
   --muted: #6f7566;
   --line: #e6dcc4;
-  --green: #2f4a2b;
+  --green: #273b22;
   --green-soft: #e3ecd9;
   --yolk: #f2b632;
   --yolk-soft: #fdf0cc;
@@ -36,6 +36,10 @@ input, textarea, button, select { font: inherit; color: inherit; }
   margin: 0 auto;
   padding: calc(env(safe-area-inset-top) + 12px) 14px calc(var(--tabbar) + env(safe-area-inset-bottom) + 24px);
 }
+
+/* Marca */
+.brand { display: flex; align-items: center; gap: 8px; text-decoration: none; padding: 0 2px 8px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: 13px; color: var(--green); }
+.brand__logo { width: 34px; height: 34px; }
 
 /* Encabezados */
 .pagehead { padding: 8px 4px 14px; }
@@ -228,8 +232,7 @@ form.button_to { margin: 0; }
 
 /* Login */
 .login { padding-top: 10vh; text-align: center; }
-.login__logo { width: 84px; height: 84px; }
-.login h1 { font-size: 30px; margin: 8px 0 20px; }
+.login__logo { width: 168px; height: 168px; margin-bottom: 24px; filter: drop-shadow(0 6px 16px rgba(0,0,0,.18)); }
 .login form { display: grid; gap: 14px; text-align: left; }
 
 /* Barra inferior */

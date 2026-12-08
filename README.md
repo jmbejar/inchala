@@ -1,4 +1,4 @@
-# Gallinero
+# Inchalá
 
 App web (solo móvil) para llevar el día a día de las gallinas: ración, agua,
 rotación de suplementos, limpieza con alertas, controles, observaciones y
@@ -54,7 +54,7 @@ La base SQLite vive en un volumen, así que se usa una sola máquina.
 
 ```bash
 fly launch --copy-config --no-deploy        # elegí un nombre de app único
-fly volumes create gallinero_data --size 1 --region gru
+fly volumes create inchala_data --size 1 --region gru
 fly secrets set SECRET_KEY_BASE=$(bin/rails secret) OWNER_EMAIL=yo@ejemplo.com OWNER_PASSWORD=unaclave
 fly deploy
 ```
