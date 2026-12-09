@@ -5,7 +5,7 @@
   <%= link_to "‹", day_path(@date - 1), class: "dayhead__arrow", aria: { label: "Día anterior" } %>
   <div class="dayhead__title">
     <h1><%= day_title(@date) %></h1>
-    <p><%= l(@date, format: :long) %> · <%= @log.closed? ? "Cerrado" : "Abierto" %></p>
+    <p><%= day_subtitle(@date, closed: @log.closed?) %></p>
   </div>
   <% if today %>
     <span class="dayhead__arrow dayhead__arrow--off">›</span>

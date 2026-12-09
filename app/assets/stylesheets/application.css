@@ -269,3 +269,19 @@ form.button_to { margin: 0; }
 .itemform--new:has(.itemform__freq) { flex-wrap: wrap; }
 .itemform--new:has(.itemform__freq) .itemform__name { flex-basis: 100%; width: 100%; }
 .itemform--new .itemform__freq { margin-right: auto; }
+
+/* Pastizal: textura sutil de fondo y una franja de pasto sobre la barra inferior */
+body {
+  background-color: var(--bg);
+  background-image: url("pastizal.svg");
+  background-size: 240px 240px;
+}
+body::before {
+  content: "";
+  position: fixed; left: 0; right: 0; z-index: 0; pointer-events: none;
+  bottom: calc(var(--tabbar) + env(safe-area-inset-bottom));
+  height: 46px;
+  background: url("pastizal-borde.svg") repeat-x left bottom / 260px 46px;
+}
+.app { position: relative; z-index: 1; }
+body:not(:has(.tabbar))::before { bottom: env(safe-area-inset-bottom); }

@@ -13,6 +13,18 @@ module ApplicationHelper
     number_to_percentage(value, precision: 1, strip_insignificant_zeros: true)
   end
 
+  # Línea bajo el título, sin repetir lo que ya dice: "Hoy" y "Ayer" llevan la fecha
+  # completa; los demás días continúan el título ("Domingo 6" + "de diciembre").
+  def day_subtitle(date, closed:)
+    when_text =
+      if date == Date.current || date == Date.yesterday
+        l(date, format: :long)
+      else
+        "de #{l(date, format: "%B")}#{" de #{date.year}" unless date.year == Date.current.year}"
+      end
+    "#{when_text} · #{closed ? "Cerrado" : "Abierto"}"
+  end
+
   def day_title(date)
     return "Hoy" if date == Date.current
     return "Ayer" if date == Date.yesterday
