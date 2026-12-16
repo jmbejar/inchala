@@ -31,9 +31,9 @@ class DaysController < ApplicationController
   def close
     log = DailyLog.for(@date)
     log.assign_attributes(log_params) if params[:daily_log]
-    if log.eggs_total.nil?
-      redirect_to day_path(@date, anchor: "cierre"), alert: "Cargá los huevos antes de cerrar el día."
-    elsif log.valid?
+    log.eggs_morning ||= 0 # en blanco cuenta como cero: hay días sin postura
+    log.eggs_afternoon ||= 0
+    if log.valid?
       log.close!
       redirect_to day_path(@date), notice: "Día cerrado: #{log.eggs_total} huevos."
     else
