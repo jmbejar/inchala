@@ -23,7 +23,11 @@ class DailyFlowTest < ActionDispatch::IntegrationTest
     patch day_path(Date.current), params: { daily_log: { water_ok: "1", notes: "Todo bien" } }
     assert log.reload.water_ok
 
-    post close_day_path(Date.current), params: { daily_log: { eggs_morning: "" } }
+    post close_day_path(Date.current), params: { daily_log: { eggs_morning: "", eggs_afternoon: "" } }
+    assert log.reload.closed?
+    assert_equal 0, log.eggs_total
+
+    post reopen_day_path(Date.current)
     assert_not log.reload.closed?
 
     post close_day_path(Date.current), params: { daily_log: { eggs_morning: "50", eggs_afternoon: "10" } }
